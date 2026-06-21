@@ -299,7 +299,10 @@ function bindEvents() {
     try {
       await api("/api/admin/login", {
         method: "POST",
-        body: JSON.stringify({ password: event.currentTarget.elements.password.value })
+        body: JSON.stringify({
+          username: event.currentTarget.elements.username.value,
+          password: event.currentTarget.elements.password.value
+        })
       });
       event.currentTarget.reset();
       await bootstrap();

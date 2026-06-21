@@ -20,10 +20,11 @@ npm start
 
 ## 관리자 접속
 
-- 관리자 탭에서 초기 비밀번호 `master1234`로 접속합니다.
+- 관리자 탭에서 초기 아이디 `master`, 초기 비밀번호 `master1234`로 접속합니다.
 - 실제 운영 시에는 서버 실행 전에 환경변수로 바꾸는 것을 권장합니다.
 
 ```powershell
+$env:ADMIN_ID='원하는아이디'
 $env:ADMIN_PASSWORD='원하는비밀번호'
 npm start
 ```
@@ -54,6 +55,6 @@ npm start
 1. 이 폴더를 GitHub 저장소에 push합니다.
 2. Render Dashboard에서 `New` > `Blueprint`를 선택합니다.
 3. GitHub 저장소를 선택하고 `render.yaml`을 사용해 서비스를 생성합니다.
-4. `ADMIN_PASSWORD` 값은 Render 화면에서 직접 입력합니다.
+4. `ADMIN_ID`, `ADMIN_PASSWORD` 값은 Render 화면에서 직접 입력합니다.
 
 현재 설정은 예약 데이터를 유지하기 위해 Render Persistent Disk를 사용합니다. Render 요금제에 따라 비용이 발생할 수 있으니, 무료 테스트만 원하면 `render.yaml`에서 `disk`와 `DATA_DIR` 설정을 제거한 뒤 배포하세요. 다만 그 경우 재배포나 재시작 때 예약 데이터가 사라질 수 있습니다.

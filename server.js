@@ -9,6 +9,7 @@ const PUBLIC_DIR = path.join(ROOT, "public");
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, "data");
 const STORE_PATH = path.join(DATA_DIR, "store.json");
 
+const ADMIN_ID = process.env.ADMIN_ID || "master";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "master1234";
 const STUDENT_SESSION_TTL_MS = 1000 * 60 * 60 * 8;
 const ADMIN_SESSION_TTL_MS = 1000 * 60 * 60 * 4;
@@ -131,10 +132,15 @@ function createToken() {
 }
 
 function setCookie(res, key, value, maxAgeSeconds) {
-  res.setHeader(
-    "Set-Cookie",
-    `${key}=${value}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAgeSeconds}`
-  );
+  const cookie = `${key}=${value}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAgeSeconds}`;
+  const existing = res.getHeader("Set-Cookie");
+  if (!existing) {
+    res.setHeader("Set-Cookie", cookie);
+  } else if (Array.isArray(existing)) {
+    res.setHeader("Set-Cookie", [...existing, cookie]);
+  } else {
+    res.setHeader("Set-Cookie", [existing, cookie]);
+  }
 }
 
 function getStudent(req) {
@@ -213,7 +219,7 @@ async function routeApi(req, res, pathname) {
   if (req.method === "GET" && pathname === "/api/bootstrap") {
     const store = await readStore();
     const student = getStudent(req);
-    const admin = isAdmin(req);
+    const admin = !student && isAdmin(req);
     return send(res, 200, {
       settings: store.settings,
       slots: generateSlots(store.settings),
@@ -234,6 +240,9 @@ async function routeApi(req, res, pathname) {
       return send(res, 400, { message: "학생 이름과 올바른 휴대폰 번호를 입력해주세요." });
     }
     const token = createToken();
+    const adminToken = getCookie(req, "admin_session");
+    if (adminToken) adminSessions.delete(adminToken);
+    setCookie(res, "admin_session", "", 0);
     studentSessions.set(token, {
       student: { phone, name },
       expiresAt: Date.now() + STUDENT_SESSION_TTL_MS
@@ -307,10 +316,14 @@ async function routeApi(req, res, pathname) {
 
   if (req.method === "POST" && pathname === "/api/admin/login") {
     const body = await readJson(req);
-    if (String(body.password || "") !== ADMIN_PASSWORD) {
-      return send(res, 401, { message: "관리자 비밀번호가 맞지 않습니다." });
+    const username = String(body.username || "").trim();
+    if (username !== ADMIN_ID || String(body.password || "") !== ADMIN_PASSWORD) {
+      return send(res, 401, { message: "관리자 아이디 또는 비밀번호가 맞지 않습니다." });
     }
     const token = createToken();
+    const studentToken = getCookie(req, "student_session");
+    if (studentToken) studentSessions.delete(studentToken);
+    setCookie(res, "student_session", "", 0);
     adminSessions.set(token, { expiresAt: Date.now() + ADMIN_SESSION_TTL_MS });
     setCookie(res, "admin_session", token, Math.floor(ADMIN_SESSION_TTL_MS / 1000));
     return send(res, 200, { ok: true });
@@ -459,6 +472,7 @@ const server = http.createServer(async (req, res) => {
 ensureStore().then(() => {
   server.listen(PORT, () => {
     console.log(`Reservation manager running at http://localhost:${PORT}`);
+    console.log(`Admin ID: ${ADMIN_ID}`);
     console.log(`Admin password: ${ADMIN_PASSWORD}`);
   });
 });
