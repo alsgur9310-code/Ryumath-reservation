@@ -296,15 +296,16 @@ function bindEvents() {
 
   $("#adminLoginForm").addEventListener("submit", async (event) => {
     event.preventDefault();
+    const form = event.currentTarget;
     try {
       await api("/api/admin/login", {
         method: "POST",
         body: JSON.stringify({
-          username: event.currentTarget.elements.username.value,
-          password: event.currentTarget.elements.password.value
+          username: form.elements.username.value,
+          password: form.elements.password.value
         })
       });
-      event.currentTarget.reset();
+      form.reset();
       await bootstrap();
       toast("관리자 모드로 접속했습니다.");
     } catch (error) {
