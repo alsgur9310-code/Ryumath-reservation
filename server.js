@@ -437,12 +437,7 @@ async function routeApi(req, res, pathname) {
 }
 
 async function serveStatic(req, res, pathname) {
-  if (pathname === "/") {
-    res.writeHead(302, { Location: "/Ryu_Math" });
-    res.end();
-    return;
-  }
-  const safePath = pathname === "/Ryu_Math" ? "/index.html" : pathname;
+  const safePath = pathname === "/" || pathname === "/Ryu_Math" ? "/index.html" : pathname;
   const filePath = path.normalize(path.join(PUBLIC_DIR, safePath));
   if (!filePath.startsWith(PUBLIC_DIR)) return send(res, 403, "Forbidden");
   try {
