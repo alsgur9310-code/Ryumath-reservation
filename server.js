@@ -213,15 +213,16 @@ async function routeApi(req, res, pathname) {
   if (req.method === "GET" && pathname === "/api/bootstrap") {
     const store = await readStore();
     const student = getStudent(req);
+    const admin = isAdmin(req);
     return send(res, 200, {
       settings: store.settings,
       slots: generateSlots(store.settings),
-      reservations: store.reservations.map(publicReservation),
+      reservations: store.reservations.map(admin ? adminReservation : publicReservation),
       myReservation: student
         ? store.reservations.find((item) => item.phone === student.phone && item.name === student.name) || null
         : null,
       student,
-      admin: isAdmin(req)
+      admin
     });
   }
 
