@@ -1,0 +1,12 @@
+{
+  "name": "academy-reservation-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Academy counseling reservation management page",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
