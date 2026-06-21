@@ -16,7 +16,7 @@ npm start
 & 'C:\Users\ozil9\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe' server.js
 ```
 
-브라우저에서 `http://localhost:3000`으로 접속합니다.
+브라우저에서 `http://localhost:3000/Ryu_Math`으로 접속합니다.
 
 ## 관리자 접속
 
@@ -58,3 +58,5 @@ npm start
 4. `ADMIN_ID`, `ADMIN_PASSWORD` 값은 Render 화면에서 직접 입력합니다.
 
 현재 설정은 예약 데이터를 유지하기 위해 Render Persistent Disk를 사용합니다. Render 요금제에 따라 비용이 발생할 수 있으니, 무료 테스트만 원하면 `render.yaml`에서 `disk`와 `DATA_DIR` 설정을 제거한 뒤 배포하세요. 다만 그 경우 재배포나 재시작 때 예약 데이터가 사라질 수 있습니다.
+
+배포 후 학생에게 공유할 주소는 Render에서 발급된 주소 뒤에 `/Ryu_Math`를 붙여 사용하면 됩니다.

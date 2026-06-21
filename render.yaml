@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: academy-reservation-manager
+    name: ryu-math-reservation
     runtime: node
     plan: starter
     buildCommand: npm install
